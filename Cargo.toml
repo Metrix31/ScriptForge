@@ -1,0 +1,18 @@
+[package]
+name = "ScriptForge"
+version = "0.1.0"
+edition = "2021"
+description = "ScriptForge: a statically typed, Python-inspired programming language (compiler prototype)"
+license = "Apache-2.0"
+
+[lib]
+name = "scriptforge"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sf"
+path = "src/main.rs"
+
+# Intentionally no dependencies in the first prototype (clap/chumsky/ariadne
+# are candidates, see SPEC.md section 9, but are not needed yet).
+[dependencies]
