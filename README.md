@@ -1,8 +1,8 @@
 # ScriptForge
 
 A statically typed, Python-inspired programming language (`.sf`), implemented in Rust.
-This repository contains the **first compiler prototype** (Milestones 1 and 2 of
-`INSTRUCTIONS.md`, plus basic expressions and control flow from Milestone 3).
+This repository contains the **first compiler prototype** (Milestones 1 and 2 of,
+plus basic expressions and control flow from Milestone 3).
 
 ScriptForge is its own language: it does not embed or execute Python.
 
@@ -58,9 +58,6 @@ first milestone can be executed and tested. It is not the ScriptForge VM.
 
 ## Decisions made in this prototype (please confirm)
 
-`SPEC.md` marks these as open or unspecified. The prototype picked the most conservative
-option so tests can run; none of them should be considered final.
-
 1. **Indentation:** spaces only; tabs in indentation are an error; any width opens a block
    but all lines of a block must match; one-line blocks (`if x: ...`) are not supported.
 2. **No implicit conversions.** `double d = 1` and `long l = 1` are errors; use `1.0` / `1L`.
@@ -92,6 +89,3 @@ src/cli.rs        sf command
 examples/         hello_world, types, errors
 tests/            typesystem, execution, syntax, cli (integration tests)
 ```
-
-The `ir/`, `imports/`, `vm/` modules and `stdlib/` from the suggested layout are intentionally
-not created yet. The spec's `examples/web` is also missing because the web DSL is not specified.
