@@ -1,0 +1,38 @@
+# All built-in types, control flow and arithmetic
+byte b = 100
+short s = -300
+int i = 2147483647
+long l = 5000000000L
+float f = 1.5f
+double d = 179.9
+char c = 'x'
+boolean active = true
+String text = "ScriptForge"
+
+i = i + 1          # wraps around like in Java
+print(i)
+print(l * 2L)
+print(f + 1.0f)
+print(d)
+print(c)
+print(text + "!")
+
+int n = 1
+int sum = 0
+while n <= 10:
+    if n % 2 == 0:
+        n = n + 1
+        continue
+    sum = sum + n
+    n = n + 1
+print(sum)
+
+if sum > 20:
+    print("big")
+elif sum > 10:
+    print("medium")
+else:
+    print("small")
+
+active = false
+print(active)
