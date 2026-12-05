@@ -1,9 +1,9 @@
 [package]
-name = "ScriptForge"
-version = "0.1.0"
+name = "scriptforge"
+version = "0.2.0"
 edition = "2021"
 description = "ScriptForge: a statically typed, Python-inspired programming language (compiler prototype)"
-license = "Apache-2.0"
+license = "MIT"
 
 [lib]
 name = "scriptforge"
