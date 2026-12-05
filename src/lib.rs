@@ -2,8 +2,8 @@
 //!
 //! Pipeline implemented so far: source loading -> lexer (with indentation)
 //! -> parser -> AST -> semantic analysis / static type checking ->
-//! tree-walking interpreter (temporary, for the first milestone).
-//! The IR, bytecode, native and web backends are NOT implemented yet.
+//! tree-walking interpreter (temporary) or the web backend (HTML/CSS/JS).
+//! The IR, bytecode and native backends are NOT implemented yet.
 
 pub mod ast;
 pub mod backend;
@@ -36,7 +36,7 @@ pub fn check_source(source: &Source) -> Result<Program, Vec<Diagnostic>> {
 }
 
 /// Checks and then executes a program with the prototype interpreter.
-pub fn run_source(source: &Source, out: &mut dyn Write) -> Result<(), Vec<Diagnostic>> {
+pub fn run_source(source: &Source, out: &mut (dyn Write + Send)) -> Result<(), Vec<Diagnostic>> {
     let program = check_source(source)?;
     interpreter::run(&program, out).map_err(|d| vec![d])
 }

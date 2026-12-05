@@ -1,7 +1,7 @@
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
 
-use crate::backend::{self, Target};
+use crate::backend::{self, BuildError, Target};
 use crate::diagnostics::Diagnostic;
 use crate::source::Source;
 use crate::{check_source, interpreter};
@@ -10,12 +10,13 @@ const USAGE: &str = "\
 ScriptForge compiler prototype
 
 USAGE:
-    sf check <file.sf>                     Parse and type-check a file
-    sf run <file.sf>                       Check and run a file (prototype interpreter)
-    sf build <file.sf> --target <target>   Build for web | native | bytecode (not implemented yet)
+    sf check <file.sf>                              Parse and type-check a file
+    sf run <file.sf>                                Check and run a file (prototype interpreter)
+    sf build <file.sf> --target web [--out <dir>]   Generate index.html, style.css, script.js (default dir: dist)
+    sf build <file.sf> --target native|bytecode     Not implemented yet
     sf --help | --version
 
-Exit codes: 0 success, 1 compile or runtime error, 2 usage error or unsupported feature.";
+Exit codes: 0 success, 1 compile, runtime or I/O error, 2 usage error or unsupported feature.";
 
 /// Runs the CLI and returns the process exit code.
 pub fn run(args: Vec<String>) -> i32 {
@@ -114,8 +115,14 @@ fn cmd_run(args: &[String]) -> i32 {
             return 1;
         }
     };
-    let stdout = io::stdout();
-    let mut out = BufWriter::new(stdout.lock());
+    if program.imports_web() {
+        eprintln!(
+            "error: `{}` imports `scriptforge.web` and cannot be run directly\n  = note: build it with `sf build {} --target web`",
+            source.name, source.name
+        );
+        return 2;
+    }
+    let mut out = BufWriter::new(io::stdout());
     let result = interpreter::run(&program, &mut out);
     let _ = out.flush();
     match result {
@@ -130,20 +137,26 @@ fn cmd_run(args: &[String]) -> i32 {
 fn cmd_build(args: &[String]) -> i32 {
     let mut file: Option<&str> = None;
     let mut target: Option<&str> = None;
+    let mut out_dir: Option<&str> = None;
     let mut i = 0;
     while i < args.len() {
         let a = args[i].as_str();
-        if a == "--target" {
-            match args.get(i + 1) {
-                Some(t) => target = Some(t),
-                None => {
-                    eprintln!("error: `--target` needs a value (web, native or bytecode)");
-                    return 2;
-                }
+        if a == "--target" || a == "--out" {
+            let Some(value) = args.get(i + 1) else {
+                eprintln!("error: `{a}` needs a value");
+                return 2;
+            };
+            if a == "--target" {
+                target = Some(value);
+            } else {
+                out_dir = Some(value);
             }
             i += 2;
         } else if let Some(t) = a.strip_prefix("--target=") {
             target = Some(t);
+            i += 1;
+        } else if let Some(o) = a.strip_prefix("--out=") {
+            out_dir = Some(o);
             i += 1;
         } else if a.starts_with('-') {
             eprintln!("error: unknown option `{a}`");
@@ -168,6 +181,10 @@ fn cmd_build(args: &[String]) -> i32 {
         eprintln!("error: unknown target `{target_name}` (expected web, native or bytecode)");
         return 2;
     };
+    if out_dir.is_some() && target != Target::Web {
+        eprintln!("error: `--out` is only used by the web target");
+        return 2;
+    }
     let source = match load(file) {
         Ok(s) => s,
         Err(code) => return code,
@@ -179,11 +196,21 @@ fn cmd_build(args: &[String]) -> i32 {
             return 1;
         }
     };
-    match backend::build(target, &program) {
-        Ok(()) => 0,
-        Err(msg) => {
+    let out_dir = Path::new(out_dir.unwrap_or("dist"));
+    match backend::build(target, &program, out_dir) {
+        Ok(files) => {
+            for f in files {
+                println!("wrote {}", f.display());
+            }
+            0
+        }
+        Err(BuildError::NotImplemented(msg)) => {
             eprintln!("error: {msg}");
             2
+        }
+        Err(BuildError::Io(msg)) => {
+            eprintln!("error: {msg}");
+            1
         }
     }
 }
