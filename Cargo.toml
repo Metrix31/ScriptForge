@@ -3,7 +3,7 @@ name = "scriptforge"
 version = "0.2.0"
 edition = "2021"
 description = "ScriptForge: a statically typed, Python-inspired programming language (compiler prototype)"
-license = "MIT"
+license = "Apache-2.0"
 
 [lib]
 name = "scriptforge"
