@@ -1,0 +1,46 @@
+# Functions, recursion, casts, logical operators and range loops
+def add(int a, int b) -> int:
+    return a + b
+
+def factorial(long n) -> long:
+    if n <= 1L:
+        return 1L
+    return n * factorial(n - 1L)
+
+def fib(int n) -> int:
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def is_even(int n) -> boolean:
+    return n % 2 == 0
+
+def average(int a, int b) -> double:
+    return double(a + b) / 2.0
+
+int calls = 0
+
+def greet(String name):
+    calls += 1
+    print("Hello, " + name + "! (call " + String(calls) + ")")
+
+greet("Simon")
+greet("ScriptForge")
+
+print(add(2, 3))
+print(factorial(20L))
+print(average(3, 4))
+
+for int i in range(0, 10):
+    if is_even(i) and i > 0 or i == 1:
+        print("fib(" + String(i) + ") = " + String(fib(i)))
+
+int total = 0
+for int i in range(10, 0, -3):
+    total += i
+print(total)
+
+double pi = 3.99
+print(int(pi))
+print(String(true) + " " + String(42) + " " + String('c'))
+print(not is_even(7))
