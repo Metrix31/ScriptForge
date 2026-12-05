@@ -1,0 +1,76 @@
+# A small interactive page: counter, greeting form and a styled card.
+from scriptforge.web import *
+
+title:
+    "ScriptForge Counter"
+
+style:
+    background = "#0b0f0e"
+    color = "#ffffff"
+    font_family = "system-ui, sans-serif"
+    margin = 0
+    padding = 32
+
+heading:
+    text = "ScriptForge Counter"
+    level = 1
+
+paragraph:
+    text = "Built from a single .sf file."
+    style:
+        color = "#9aa5a0"
+
+box:
+    id = "card"
+    style:
+        background = "#16201d"
+        padding = 24
+        border_radius = 12
+        max_width = 420
+
+    paragraph:
+        id = "count"
+        text = "Count: 0"
+        style:
+            font_size = 28
+
+    button:
+        text = "Increase"
+        onclick = increase
+    button:
+        text = "Reset"
+        onclick = reset
+
+    input:
+        id = "name"
+        placeholder = "Your name"
+        oninput = greet
+    paragraph:
+        id = "greeting"
+        text = "Hello, stranger!"
+
+link:
+    text = "OpenForge"
+    href = "https://example.com"
+
+script:
+    int count = 0
+
+    def show():
+        set_text("count", "Count: " + String(count))
+
+    def increase():
+        count += 1
+        show()
+        print("count is " + String(count))
+
+    def reset():
+        count = 0
+        show()
+
+    def greet():
+        String name = get_value("name")
+        if name == "":
+            set_text("greeting", "Hello, stranger!")
+        else:
+            set_text("greeting", "Hello, " + name + "!")
