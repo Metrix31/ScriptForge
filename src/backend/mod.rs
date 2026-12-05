@@ -1,8 +1,13 @@
 //! Backend selection.
 //!
-//! The web, native and bytecode backends are NOT implemented yet. This module
-//! only defines the target names so the CLI can validate `--target` and report
-//! an honest "not implemented" error instead of pretending to build.
+//! * `web`      - implemented: emits `index.html`, `style.css` and `script.js`.
+//! * `native`   - NOT implemented yet.
+//! * `bytecode` - NOT implemented yet.
+
+pub mod web;
+
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use crate::ast::Program;
 
@@ -32,13 +37,45 @@ impl Target {
     }
 }
 
-/// Generates output for `target`. Currently always reports that the target
-/// is not implemented.
-pub fn build(target: Target, _program: &Program) -> Result<(), String> {
-    Err(format!(
-        "the `{}` target is not implemented yet",
-        target.name()
-    ))
+#[derive(Debug)]
+pub enum BuildError {
+    /// The target exists in the design but has no backend yet.
+    NotImplemented(String),
+    /// Writing the output failed.
+    Io(String),
+}
+
+/// Builds `program` for `target` into `out_dir` and returns the written files.
+pub fn build(
+    target: Target,
+    program: &Program,
+    out_dir: &Path,
+) -> Result<Vec<PathBuf>, BuildError> {
+    match target {
+        Target::Web => {
+            let output = web::generate(program);
+            fs::create_dir_all(out_dir).map_err(|e| {
+                BuildError::Io(format!("cannot create `{}`: {e}", out_dir.display()))
+            })?;
+            let mut written = Vec::new();
+            for (name, content) in [
+                ("index.html", &output.html),
+                ("style.css", &output.css),
+                ("script.js", &output.js),
+            ] {
+                let path = out_dir.join(name);
+                fs::write(&path, content).map_err(|e| {
+                    BuildError::Io(format!("cannot write `{}`: {e}", path.display()))
+                })?;
+                written.push(path);
+            }
+            Ok(written)
+        }
+        other => Err(BuildError::NotImplemented(format!(
+            "the `{}` target is not implemented yet",
+            other.name()
+        ))),
+    }
 }
 
 #[cfg(test)]
