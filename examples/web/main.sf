@@ -1,0 +1,16 @@
+from scriptforge.web import *
+
+title:
+    "My Website"
+
+style:
+    background = "#0b0f0e"
+    color = "#ffffff"
+
+script:
+    def greet():
+        print("Hello from ScriptForge!")
+
+button:
+    text = "Click me"
+    onclick = greet
