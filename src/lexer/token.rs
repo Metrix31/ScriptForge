@@ -16,6 +16,10 @@ pub enum Keyword {
     Import,
     From,
     As,
+    In,
+    And,
+    Or,
+    Not,
 }
 
 pub const KEYWORDS: &[(&str, Keyword)] = &[
@@ -32,6 +36,10 @@ pub const KEYWORDS: &[(&str, Keyword)] = &[
     ("import", Keyword::Import),
     ("from", Keyword::From),
     ("as", Keyword::As),
+    ("in", Keyword::In),
+    ("and", Keyword::And),
+    ("or", Keyword::Or),
+    ("not", Keyword::Not),
 ];
 
 impl Keyword {
@@ -63,7 +71,15 @@ pub enum TokenKind {
     LParen,
     RParen,
     Colon,
+    Comma,
+    Dot,
+    Arrow,
     Assign,
+    PlusAssign,
+    MinusAssign,
+    StarAssign,
+    SlashAssign,
+    PercentAssign,
     EqEq,
     NotEq,
     Lt,
@@ -98,6 +114,14 @@ impl TokenKind {
             TokenKind::LParen => "`(`".into(),
             TokenKind::RParen => "`)`".into(),
             TokenKind::Colon => "`:`".into(),
+            TokenKind::Comma => "`,`".into(),
+            TokenKind::Dot => "`.`".into(),
+            TokenKind::Arrow => "`->`".into(),
+            TokenKind::PlusAssign => "`+=`".into(),
+            TokenKind::MinusAssign => "`-=`".into(),
+            TokenKind::StarAssign => "`*=`".into(),
+            TokenKind::SlashAssign => "`/=`".into(),
+            TokenKind::PercentAssign => "`%=`".into(),
             TokenKind::Assign => "`=`".into(),
             TokenKind::EqEq => "`==`".into(),
             TokenKind::NotEq => "`!=`".into(),

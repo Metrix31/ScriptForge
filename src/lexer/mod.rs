@@ -233,6 +233,18 @@ impl Lexer {
                 self.pos += 1;
             }
         }
+        // exponent: 1e10, 2.5E-3 (only if digits follow, so `1else` stays an error)
+        if matches!(self.peek(), Some('e') | Some('E')) {
+            let sign = matches!(self.peek_next(), Some('+') | Some('-')) as usize;
+            let digit_at = self.chars.get(self.pos + 1 + sign).copied();
+            if matches!(digit_at, Some(c) if c.is_ascii_digit()) {
+                is_fraction = true;
+                self.pos += 1 + sign;
+                while matches!(self.peek(), Some(c) if c.is_ascii_digit()) {
+                    self.pos += 1;
+                }
+            }
+        }
         let text: String = self.chars[start..self.pos].iter().collect();
         let digits_len = self.pos - start;
 
@@ -386,6 +398,14 @@ impl Lexer {
                 (TokenKind::RParen, 1)
             }
             ':' => (TokenKind::Colon, 1),
+            ',' => (TokenKind::Comma, 1),
+            '.' => (TokenKind::Dot, 1),
+            '-' if next == Some('>') => (TokenKind::Arrow, 2),
+            '+' if next == Some('=') => (TokenKind::PlusAssign, 2),
+            '-' if next == Some('=') => (TokenKind::MinusAssign, 2),
+            '*' if next == Some('=') => (TokenKind::StarAssign, 2),
+            '/' if next == Some('=') => (TokenKind::SlashAssign, 2),
+            '%' if next == Some('=') => (TokenKind::PercentAssign, 2),
             '=' if next == Some('=') => (TokenKind::EqEq, 2),
             '=' => (TokenKind::Assign, 1),
             '!' if next == Some('=') => (TokenKind::NotEq, 2),
@@ -472,6 +492,11 @@ mod tests {
         use TokenKind::*;
         let k = kinds("5L 1.5f 2.5 7");
         assert_eq!(&k[..4], &[Long(5), Float(1.5), Double(2.5), Int(7)]);
+        let k = kinds("1e3 2.5e-1 3e2f 1E+2");
+        assert_eq!(
+            &k[..4],
+            &[Double(1000.0), Double(0.25), Float(300.0), Double(100.0)]
+        );
     }
 
     #[test]
