@@ -1,4 +1,4 @@
-# ScriptForge
+# ScriptForge ( **WILL BE UPDATED LATER** )
 
 A statically typed, Python-inspired programming language (`.sf`), implemented in Rust.
 This repository contains the **first compiler prototype** (Milestones 1 and 2 of,
